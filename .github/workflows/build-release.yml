@@ -15,30 +15,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: gradle
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      - name: Cache Pub & Gradle
+      - name: Cache Pub
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.pub-cache
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-            android/.gradle
-          key: ${{ runner.os }}-flutter-gradle-${{ hashFiles('pubspec.yaml', 'android/build.gradle', 'android/app/build.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-flutter-pub-${{ hashFiles('pubspec.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-flutter-gradle-
+            ${{ runner.os }}-flutter-pub-
 
       - name: Install Linux build dependencies
         run: |
@@ -47,17 +36,6 @@ jobs:
 
       - name: Get Flutter dependencies
         run: flutter pub get
-
-      - name: Decode Release Keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/release.jks
-
-      - name: Build Android APK (arm64 only)
-        env:
-          KEYSTORE_PATH: release.jks
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: flutter build apk --release --target-platform android-arm64
 
       - name: Build Linux x64 (Linux Mint / Ubuntu)
         run: |
@@ -71,6 +49,4 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Empty Canvas v1.0.${{ github.run_number }}
-          files: |
-            build/app/outputs/flutter-apk/app-release.apk
-            empty-canvas-linux-x64.tar.gz
+          files: empty-canvas-linux-x64.tar.gz
