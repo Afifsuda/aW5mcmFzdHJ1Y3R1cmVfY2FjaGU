@@ -26,9 +26,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv("KEYSTORE_PATH")
+            if (keystorePath != null && file(keystorePath).exists()) {
+                storeFile file(keystorePath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig = signingConfigs.debug
+            def keystorePath = System.getenv("KEYSTORE_PATH")
+            signingConfig = (keystorePath != null && file(keystorePath).exists())
+                ? signingConfigs.release
+                : signingConfigs.debug
         }
     }
 }
