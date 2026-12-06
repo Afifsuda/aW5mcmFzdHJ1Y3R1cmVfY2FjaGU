@@ -43,8 +43,8 @@ jobs:
       - name: Get Flutter dependencies
         run: flutter pub get
 
-      - name: Build Android APK
-        run: flutter build apk --release
+      - name: Build Android APK (arm64 only)
+        run: flutter build apk --release --target-platform android-arm64
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
