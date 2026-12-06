@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -38,6 +38,9 @@ jobs:
         run: flutter pub get
 
       - name: Build Linux x64 (Linux Mint / Ubuntu)
+        env:
+          CFLAGS: "-march=x86-64 -mtune=generic"
+          CXXFLAGS: "-march=x86-64 -mtune=generic"
         run: |
           flutter config --enable-linux-desktop
           flutter create --platforms=linux .
