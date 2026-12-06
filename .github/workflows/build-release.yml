@@ -40,6 +40,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-flutter-gradle-
 
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
       - name: Get Flutter dependencies
         run: flutter pub get
 
@@ -54,9 +59,18 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: flutter build apk --release --target-platform android-arm64
 
+      - name: Build Linux x64 (Linux Mint / Ubuntu)
+        run: |
+          flutter config --enable-linux-desktop
+          flutter create --platforms=linux .
+          flutter build linux --release
+          tar -czf empty-canvas-linux-x64.tar.gz -C build/linux/x64/release/bundle .
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Empty Canvas v1.0.${{ github.run_number }}
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: |
+            build/app/outputs/flutter-apk/app-release.apk
+            empty-canvas-linux-x64.tar.gz
