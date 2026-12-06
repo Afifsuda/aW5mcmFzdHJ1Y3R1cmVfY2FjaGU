@@ -13,7 +13,12 @@ class EmptyCanvasApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         backgroundColor: Colors.white,
-        body: SizedBox.expand(),
+        body: Center(
+          child: ElevatedButton(
+            onPressed: () {},
+            child: const Text('Tombol'),
+          ),
+        ),
       ),
     );
   }
